@@ -1,0 +1,1 @@
+{"name":"pantrio-local","private":true,"type":"module","scripts":{"start":"node local.mjs"},"dependencies":{"embedded-postgres":"17.10.0-beta.17"}}

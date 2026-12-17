@@ -1,0 +1,33 @@
+{
+  "name": "pantrio-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5",
+    "@fontsource-variable/fraunces": "^5",
+    "@zxing/browser": "^0.1.5",
+    "idb-keyval": "^6",
+    "lucide-vue-next": "^0.540.0",
+    "motion-v": "^1",
+    "pinia": "^3",
+    "reka-ui": "^2",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@tailwindcss/vite": "^4",
+    "@vitejs/plugin-vue": "^6",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vite": "^7",
+    "vite-plugin-pwa": "^1",
+    "vitest": "^3",
+    "vue-tsc": "^3"
+  }
+}

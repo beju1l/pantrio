@@ -1,0 +1,16 @@
+**
+!backend/
+!backend/Cargo.*
+!backend/src/**
+!backend/migrations/**
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/src/**
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/public/**
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
