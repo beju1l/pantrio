@@ -17,6 +17,7 @@ pub async fn lookup(
     }
     let req=match kind.as_str(){
 "product" if (8..=14).contains(&q.len())&&q.bytes().all(|c|c.is_ascii_digit())=>client.get(format!("https://world.openfoodfacts.org/api/v3/product/{q}.json?fields=product_name,product_name_de,image_small_url,brands")),
+"meal" if private_site() && std::env::var("MEALDB_KEY").unwrap_or_default().is_empty() => return Err(bad("TheMealDB ist auf dem Server noch nicht eingerichtet.")),
 "meal"=>client.get(format!("https://www.themealdb.com/api/json/v1/{}/search.php",std::env::var("MEALDB_KEY").unwrap_or("1".into()))).query(&[("s",q)]),
 _=>return Err(bad("Barcode oder Suchbegriff prüfen."))};
     let fail = |_: reqwest::Error| bad("Keine externen Daten verfügbar. Manuell ergänzen.");

@@ -189,7 +189,7 @@ async function publish(publish: boolean) {
       <h3>Bring!</h3>
       <p>
         Für den Import benötigt Bring! eine öffentlich erreichbare Rezeptseite.
-        Lokal ist nur die Vorschau verfügbar.
+        Jeder mit dem Link kann das freigegebene Rezept sehen.
       </p>
       <template v-if="link"
         ><a :href="link" target="_blank" rel="noopener" class="btn"

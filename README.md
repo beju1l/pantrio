@@ -11,7 +11,7 @@ Mobile Web-App mit 40 deutschen Alltagsrezepten, gemeinsamem Vorrat, Abendessen 
 3. Über das Profil oben rechts **Mitglied einladen** wählen. Den Einladungslink für ein zweites Konto in einem privaten Fenster oder einem zweiten Browser öffnen. Er ist einmal verwendbar und sieben Tage gültig. Eine normale Registrierung legt einen eigenen Haushalt an.
 4. Zum Beenden **Stop-Pantrio.cmd** öffnen. Das lokale Startprogramm hält die Datenbank im Projektordner unter .local. Den gesamten Ordner nur im gestoppten Zustand sichern.
 
-Die lokale Adresse ist nur auf diesem PC erreichbar. Für zwei echte Handys im Supermarkt folgen später Server und HTTPS. Für die Offline-Nutzung die Seite einmal online laden, den Service Worker fertig installieren lassen und sich anmelden. Die App speichert die zuletzt geladene Haushaltsansicht und Änderungen in IndexedDB. Auf gemeinsam genutzten Geräten nach abgeschlossener Synchronisierung abmelden.
+Die lokale Adresse ist nur auf diesem PC erreichbar. Für zwei Handys gibt es die [private HTTPS-Installation](deploy/README.md). Für die Offline-Nutzung die Seite einmal online laden, den Service Worker fertig installieren lassen und sich anmelden. Die App speichert die zuletzt geladene Haushaltsansicht und Änderungen in IndexedDB. Auf gemeinsam genutzten Geräten nach abgeschlossener Synchronisierung abmelden.
 
 ## Alltag
 

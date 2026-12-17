@@ -26,20 +26,58 @@ async fn household(db: &PgPool, h: &HeaderMap) -> R<(String, String)> {
         .await?;
     Ok((hid, u))
 }
+// The private deployment accepts traffic only through Caddy, which sets X-Real-IP.
+fn limit_auth(headers: &HeaderMap) -> R<()> {
+    use std::{
+        collections::HashMap,
+        net::IpAddr,
+        sync::{LazyLock, Mutex},
+        time::Instant,
+    };
+    static ATTEMPTS: LazyLock<Mutex<HashMap<IpAddr, (Instant, u32)>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    let ip = headers
+        .get("x-real-ip")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse().ok())
+        .ok_or_else(denied)?;
+    let mut attempts = ATTEMPTS.lock().map_err(|_| denied())?;
+    attempts.retain(|_, (start, _)| start.elapsed() < Duration::from_secs(60));
+    let limited = || {
+        Error(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Bitte eine Minute warten.".into(),
+        )
+    };
+    if attempts.len() >= 4096 && !attempts.contains_key(&ip) {
+        return Err(limited());
+    }
+    let (_, count) = attempts.entry(ip).or_insert_with(|| (Instant::now(), 0));
+    if *count >= 12 {
+        return Err(limited());
+    }
+    *count += 1;
+    Ok(())
+}
 async fn auth(
     State(db): State<PgPool>,
     Path(action): Path<String>,
     h: HeaderMap,
     Json(v): Json<V>,
 ) -> R<Response> {
+    if private_site() && matches!(action.as_str(), "login" | "register") {
+        limit_auth(&h)?;
+    }
     let mail = s(&v, "email").to_lowercase();
     let pw = s(&v, "password");
     match action.as_str() {
         "register" => {
+            if private_site() && s(&v, "invite").is_empty() {
+                return Err(denied());
+            }
             if !mail.contains('@') || s(&v, "name").is_empty() {
                 return Err(bad("Bitte Namen und E-Mail angeben."));
             }
-            let hash = password(pw, None).await?;
             let uid = id();
             let mut tx = db.begin().await?;
             let hid = if s(&v, "invite").is_empty() {
@@ -58,6 +96,7 @@ async fn auth(
                 .fetch_one(&mut *tx)
                 .await?
             };
+            let hash = password(pw, None).await?;
             sqlx::query("insert into users values($1,$2,$3,$4)")
                 .bind(&uid)
                 .bind(mail)
@@ -85,10 +124,10 @@ async fn auth(
         }
         "logout" => {
             sqlx::query("delete from sessions where token=$1")
-                .bind(digest(cookie(&h, "pan_session")))
+                .bind(digest(cookie(&h, session_key())))
                 .execute(&db)
                 .await?;
-            Ok(with_cookie(V::Null, "pan_session", String::new(), 0))
+            Ok(with_cookie(V::Null, session_key(), String::new(), 0))
         }
         "invite" => {
             let (hid, _) = household(&db, &h).await?;
@@ -207,7 +246,7 @@ async fn events(State(db): State<PgPool>, h: HeaderMap) -> R<Response> {
     let stream = stream::unfold((db, h, hid, -1i64), |(db, h, hid, last)| async move {
         loop {
             let rev=sqlx::query_scalar::<_,i64>("select revision from households join household_members on hid=id join sessions using(uid) where token=$1 and expires>now() and id=$2")
-.bind(digest(cookie(&h,"pan_session"))).bind(&hid).fetch_one(&db).await.ok()?;
+.bind(digest(cookie(&h,session_key()))).bind(&hid).fetch_one(&db).await.ok()?;
             if rev != last {
                 return Some((
                     Ok::<_, std::convert::Infallible>(Event::default().data(rev.to_string())),

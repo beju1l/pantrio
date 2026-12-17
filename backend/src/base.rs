@@ -69,11 +69,17 @@ fn cookie<'a>(h: &'a HeaderMap, key: &str) -> &'a str {
         .map(|p| p.1)
         .unwrap_or("")
 }
+fn private_site() -> bool {
+    std::env::var("PANTRIO_PRIVATE").as_deref() == Ok("1")
+}
+fn session_key() -> &'static str {
+    if private_site() { "__Host-pan_session" } else { "pan_session" }
+}
 fn with_cookie(v: V, key: &str, value: String, age: i32) -> Response {
     (
         [(
             "set-cookie",
-            format!("{key}={value}; HttpOnly; Path=/; SameSite=Lax; Max-Age={age}"),
+            format!("{key}={value}; HttpOnly; Path=/; SameSite=Lax; Max-Age={age}{}", if private_site() { "; Secure" } else { "" }),
         )],
         Json(v),
     )
@@ -113,7 +119,7 @@ async fn password(p: &str, hash: Option<String>) -> R<String> {
 async fn user(db: &PgPool, h: &HeaderMap) -> R<String> {
     Ok(
         sqlx::query_scalar("select uid from sessions where token=$1 and expires>now()")
-            .bind(digest(cookie(h, "pan_session")))
+            .bind(digest(cookie(h, session_key())))
             .fetch_one(db)
             .await?,
     )
@@ -125,5 +131,5 @@ async fn session(db: &PgPool, u: &str) -> R<Response> {
         .bind(u)
         .execute(db)
         .await?;
-    Ok(with_cookie(json!(true), "pan_session", t, 1209600))
+    Ok(with_cookie(json!(true), session_key(), t, 1209600))
 }

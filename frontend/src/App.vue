@@ -39,8 +39,15 @@ const h = useHome(),
   dark = ref(localStorage.theme === "dark"),
   busy = ref(false),
   selected = ref(""),
-  invite = ref(new URLSearchParams(location.search).get("join") || "");
-const register = ref(!!invite.value || !localStorage.returning),
+  invite = ref(
+    new URLSearchParams(location.hash.slice(1)).get("join") ||
+      new URLSearchParams(location.search).get("join") ||
+      "",
+  );
+const privateSite = import.meta.env.VITE_PRIVATE === "1";
+const register = ref(
+    !!invite.value || (!privateSite && !localStorage.returning),
+  ),
   auth = ref({
     name: "",
     home: "Unsere Küche",
@@ -107,7 +114,7 @@ function go(i: number) {
   window.scrollTo(0, 0);
 }
 async function createLink() {
-  link.value = location.origin + "/?join=" + (await api("auth/invite", {}));
+  link.value = location.origin + "/#join=" + (await api("auth/invite", {}));
 }
 async function copy() {
   try {
@@ -188,7 +195,7 @@ const labels = ["Da", "Knapp", "Leer"];
         }}<ArrowRight
       /></Button>
       <button
-        v-if="!invite"
+        v-if="!invite && !privateSite"
         class="link"
         type="button"
         @click="register = !register"
@@ -424,8 +431,8 @@ const labels = ["Da", "Knapp", "Leer"];
         <button @click="createLink">Mitglied einladen</button
         ><template v-if="link"
           ><p>
-            Einmaliger Link für ein neues Konto, 7 Tage gültig. Lokal nur auf
-            diesem PC nutzbar.
+            Einmaliger Link für ein neues Konto, 7 Tage gültig.
+            <span v-if="!privateSite">Lokal nur auf diesem PC nutzbar.</span>
           </p>
           <input
             readonly
