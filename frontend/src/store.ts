@@ -1,3 +1,4 @@
+import { purchase } from "./purchase";
 import { ref, computed } from "vue";
 import { defineStore } from "pinia";
 import { get, set, del } from "idb-keyval";
@@ -7,7 +8,6 @@ import {
   date,
   category,
   requirements,
-  quantities,
   week,
   type Recipe,
 } from "./domain";
@@ -103,13 +103,21 @@ export const useHome = defineStore("home", () => {
         !!(ings && settings.value.basket?.include?.includes(k) && !m?.done);
       if (!m && !auto) return [];
       const amounts = [...(auto && ings ? ings : []), ...(m?.parts || [])];
+      const suggested = purchase(k, amounts);
+      const override = settings.value["buy:" + k];
+      const manualOnly =
+        m?.source === "Manuell" && m.parts?.length && !(auto && ings);
+      const label = manualOnly ? suggested.exact : suggested.label;
       return [
         {
           k,
           name: item?.name || m?.name || ings?.[0]?.name || k,
           cat: item?.cat || category(k),
           done: !!m?.done,
-          qty: m?.done ? m.label : quantities(amounts),
+          qty: m?.done ? m.label : override?.amount || label,
+          suggested: label,
+          exact: manualOnly ? "" : suggested.exact,
+          note: override?.note || "",
           source: [
             auto && ings ? "Wochenplan" : "",
             item?.status === 2 ? "Leer" : "",
@@ -276,6 +284,7 @@ export const useHome = defineStore("home", () => {
     await api("auth/logout", {});
     stream?.close();
     await del("home");
+    sessionStorage.removeItem("pantrioShopping");
     location.href = "/";
   }
   function inventory(name: string, status: number, detail: any = {}) {
@@ -310,6 +319,17 @@ export const useHome = defineStore("home", () => {
       return commit(
         change("shopping_items", k, m.old || null),
         change("inventory", k, m.stock || null),
+        ...(m.included && settings.value.basket?.days?.[0] === m.included
+          ? [
+              change("settings", "basket", {
+                ...settings.value.basket,
+                include: [
+                  ...new Set([...(settings.value.basket.include || []), k]),
+                ],
+              }),
+            ]
+          : []),
+        ...(m.override ? [change("settings", "buy:" + k, m.override)] : []),
       );
     const basket = settings.value.basket;
     const bought = basket?.include?.includes(k)
@@ -323,10 +343,15 @@ export const useHome = defineStore("home", () => {
     return commit(
       ...inventory(row.name, 0, { reminder: "", expires: "" }),
       ...bought,
+      ...(settings.value["buy:" + k]
+        ? [change("settings", "buy:" + k, null)]
+        : []),
       change("shopping_items", k, {
         name: row.name,
         done: true,
         label: row.qty,
+        included: bought.length ? basket.days[0] : undefined,
+        override: settings.value["buy:" + k],
         stock: stock.value[k],
         old: m,
         source: "Gekauft",

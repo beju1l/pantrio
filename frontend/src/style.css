@@ -910,7 +910,7 @@ button.state {
     padding: 10px 12px;
   }
   button.icon {
-    min-width: 33px;
+    min-width: 44px;
     padding: 4px;
   }
   .cards {
@@ -958,7 +958,7 @@ button.state {
     padding: 4px 10px;
   }
   .day .icon {
-    min-width: 32px;
+    min-width: 44px;
   }
   .day svg {
     width: 17px;
@@ -999,6 +999,41 @@ button.state {
   }
   .thumb {
     width: 36px;
+  }
+}
+@media (max-width: 385px) {
+  .day .item .photo {
+    display: none;
+  }
+  .day .icon {
+    min-width: 42px;
+  }
+  .day .row {
+    gap: 2px;
+  }
+}
+@media (max-width: 680px) {
+  button,
+  .btn {
+    touch-action: manipulation;
+  }
+  .strip button {
+    min-height: 54px;
+  }
+  .day .stack > .row {
+    flex-wrap: wrap;
+  }
+  .day .stack select {
+    min-width: 110px;
+  }
+  .overlay {
+    overscroll-behavior: contain;
+  }
+  .overlay > .panel {
+    max-height: 88dvh;
+  }
+  .content {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -93,6 +93,10 @@ export function key(s: string, extra: any = {}) {
   );
 }
 export function category(k: string) {
+  if (/^(zitronensaft|limettensaft|olivenöl|sesamöl|sojasauce|essig)$/.test(k))
+    return "Öle & Würzmittel";
+  if (/wasser|kaffee|saft|tee$|limonade/.test(k)) return "Getränke";
+  if (/zahnseide|zahnpasta/.test(k)) return "Badezimmer & Hygiene";
   return categories[
     /tomat|salat|paprika|knoblauch|zwiebel|kartoff|gurke|karott|basilikum|pilz|champignon|zitr|apfel|äpfel|lauch|ingwer|limette|melone|zucchini|brokkoli|avocado|hokkaido/.test(
       k,

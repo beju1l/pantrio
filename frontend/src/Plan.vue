@@ -10,7 +10,8 @@ import {
   Sparkles,
   ShoppingBasket,
 } from "lucide-vue-next";
-import { week, rank, fill, date, quantities } from "./domain";
+import { purchase } from "./purchase";
+import { week, rank, fill, date } from "./domain";
 import { useHome, change, notify, api } from "./store";
 import Photo from "./Photo.vue";
 const emit = defineEmits(["shop", "inspect"]);
@@ -47,7 +48,7 @@ const need = computed(() =>
   [...h.need(days.value)].map(([k, a]) => ({
     k,
     name: a[0].name,
-    qty: quantities(a),
+    qty: purchase(k, a).label,
     status: h.stock[k]?.status ?? 2,
     n: a.length,
   })),
@@ -310,8 +311,10 @@ function shop() {
     <template v-if="review.length"
       ><p>Knapp oder mehrfach benötigt. Was soll mit auf die Liste?</p>
       <label v-for="i in review"
-        ><input type="checkbox" v-model="check" :value="i.k" />{{ i.name }} ·
-        {{ i.qty }} ({{ i.status === 1 ? "knapp" : i.n + " Gerichte" }})</label
+        ><input type="checkbox" v-model="check" :value="i.k" />{{ i.name
+        }}{{ i.qty ? " · " : "" }} {{ i.qty }} ({{
+          i.status === 1 ? "knapp" : i.n + " Gerichte"
+        }})</label
       ></template
     >
     <button @click="shop"><ShoppingBasket />Einkaufsliste erstellen</button>

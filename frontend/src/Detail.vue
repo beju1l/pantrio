@@ -76,7 +76,8 @@ function add() {
       (x.status === 1 && !confirm(x.name + " ist knapp. Nachkaufen?"))
     )
       continue;
-    if (h.shopping.some((y) => y.k === x.k && !y.done && y.qty)) continue;
+    if (h.shopping.some((y) => y.k === x.k && !y.done && (y.qty || y.exact)))
+      continue;
     changes.push(h.add(x.name, x.a, "Rezept"));
   }
   h.commit(...changes);

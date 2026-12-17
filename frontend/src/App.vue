@@ -31,7 +31,9 @@ import Plan from "./Plan.vue";
 import Shopping from "./Shopping.vue";
 import Detail from "./Detail.vue";
 const h = useHome(),
-  tab = ref(0),
+  tab = ref(
+    sessionStorage.pantrioShopping === "yes" && !location.search ? 4 : 0,
+  ),
   account = ref(false),
   link = ref(""),
   dark = ref(localStorage.theme === "dark"),
@@ -100,6 +102,7 @@ async function login() {
 }
 function go(i: number) {
   tab.value = i;
+  sessionStorage.pantrioShopping = i === 4 ? "yes" : "no";
   selected.value = "";
   window.scrollTo(0, 0);
 }
@@ -212,8 +215,7 @@ const labels = ["Da", "Knapp", "Leer"];
                 0,
                 4,
               )"
-              >{{ n[0].toUpperCase() }}</b
-            ><Plus />
+              >{{ n[0].toUpperCase() }}</b><Plus />
           </button>
         </div>
       </div>
@@ -348,8 +350,7 @@ const labels = ["Da", "Knapp", "Leer"];
               >
                 <small>{{
                   ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i]
-                }}</small
-                ><Photo
+                }}</small><Photo
                   v-if="h.find(h.entries[d]?.id)"
                   :r="h.find(h.entries[d].id)"
                 /><span v-else>{{
@@ -367,14 +368,15 @@ const labels = ["Da", "Knapp", "Leer"];
             </div>
             <p v-if="!low.length">Alles im grünen Bereich.</p>
             <div class="line" v-for="x in low.slice(0, 6)">
-              <strong>{{ x.name }}</strong
-              ><span :class="'state s' + x.status">{{
-                x.status
-                  ? labels[x.status]
-                  : x.reminder && x.reminder <= today
-                    ? "Erinnerung"
-                    : "MHD prüfen"
-              }}</span
+              <strong>{{ x.name }}</strong><span
+                :class="'state s' + x.status"
+                >{{
+                  x.status
+                    ? labels[x.status]
+                    : x.reminder && x.reminder <= today
+                      ? "Erinnerung"
+                      : "MHD prüfen"
+                }}</span
               ><button
                 class="icon"
                 :aria-label="x.name + ' nachkaufen'"
