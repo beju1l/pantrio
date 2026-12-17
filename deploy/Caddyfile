@@ -1,6 +1,22 @@
-pantrio.sucuk-midia.de {
+pantrio.cb-sagen-ja.de {
     encode gzip
     reverse_proxy app:8788 {
         header_up X-Real-IP {remote_host}
     }
+}
+
+pantrio.sucuk-midia.de {
+    # Old installed clients can still submit pending offline changes.
+    @pages path / /index.html /r/*
+    redir @pages https://pantrio.cb-sagen-ja.de{uri} 302
+    reverse_proxy app:8788 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+
+cb-sagen-ja.de, www.cb-sagen-ja.de {
+    encode gzip
+    @entry path / /wedding /wedding/
+    redir @entry /wedding/photos 302
+    reverse_proxy wedding-web:80
 }

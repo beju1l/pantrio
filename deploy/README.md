@@ -1,6 +1,6 @@
 # Private Installation
 
-Die Serverversion läuft mit eigener Datenbank auf https://pantrio.sucuk-midia.de. Die lokale Demo bleibt unabhängig. Für eine andere Domain Caddyfile und FirstInvite.ps1 anpassen.
+Die Serverversion läuft mit eigener Datenbank auf https://pantrio.cb-sagen-ja.de. Die lokale Demo bleibt unabhängig. Für eine andere Domain Caddyfile und FirstInvite.ps1 anpassen.
 
 ## Build und Start
 
@@ -39,3 +39,5 @@ Die private Datei im Browser öffnen und das Konto innerhalb von sieben Tagen an
 ## Betrieb
 
 Vor Updates die Datenbank mit pg_dump sichern, Sicherungen verschlüsselt außerhalb des Servers aufbewahren und die Wiederherstellung testen. Der Stack legt keine automatischen Sicherungen an. PostgreSQL und die Zertifikate liegen in Docker-Volumes. Keine Volumes beim Update löschen. Die lokale Demo und die privaten Serverkonten teilen keine Daten.
+
+Der Proxy bedient auch die Hochzeitsseite über das bestehende externe Docker-Netz wedding_edge. Für eine eigenständige Installation den Hochzeitsblock und dieses zusätzliche Netzwerk entfernen. Die bisherige Pantrio-Adresse leitet die Startseite und Rezeptlinks weiter. Ihre API bleibt für ausstehende Synchronisierungen erreichbar.

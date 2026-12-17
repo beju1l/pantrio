@@ -26,6 +26,7 @@ services:
         condition: service_healthy
   proxy:
     image: caddy:2-alpine
+    networks: [default, wedding_edge]
     restart: unless-stopped
     ports:
       - "80:80"
@@ -40,3 +41,6 @@ volumes:
   db:
   certificates:
   config:
+networks:
+  wedding_edge:
+    external: true
